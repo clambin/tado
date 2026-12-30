@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	codeberg.org/clambin/go-crypt v0.1.2
-	github.com/oapi-codegen/runtime v1.10.0
+	github.com/oapi-codegen/runtime v1.10.1
 	golang.org/x/oauth2 v0.38.0
 )
 
