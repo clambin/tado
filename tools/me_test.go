@@ -3,9 +3,10 @@ package tools
 import (
 	"context"
 	"errors"
-	"github.com/clambin/tado/v2"
 	"net/http"
 	"testing"
+
+	"github.com/clambin/tado/v2"
 )
 
 func TestGetHomes(t *testing.T) {
@@ -20,7 +21,7 @@ func TestGetHomes(t *testing.T) {
 			client: fakeClient{
 				resp: &tado.GetMeResponse{
 					HTTPResponse: &http.Response{StatusCode: http.StatusOK},
-					JSON200:      &tado.User{Homes: &[]tado.HomeBase{{Id: VarP(tado.HomeId(1))}}},
+					JSON200:      &tado.User{Homes: &[]tado.HomeBase{{Id: new(tado.HomeId(1))}}},
 				},
 				err: nil,
 			},
@@ -41,7 +42,7 @@ func TestGetHomes(t *testing.T) {
 				resp: &tado.GetMeResponse{
 					HTTPResponse: &http.Response{StatusCode: http.StatusUnauthorized},
 					JSON401: &tado.Unauthorized401{
-						Errors: &[]tado.Error{{Code: VarP("unauthorized"), Title: VarP("invalid credentials")}},
+						Errors: &[]tado.Error{{Code: new("unauthorized"), Title: new("invalid credentials")}},
 					},
 				},
 				err: nil,

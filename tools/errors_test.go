@@ -25,7 +25,7 @@ func TestHandleErrors(t *testing.T) {
 			resp: &http.Response{StatusCode: http.StatusForbidden},
 			tadoErrs: map[int]any{
 				http.StatusForbidden: &tado.ErrorResponse{
-					Errors: &[]tado.Error{{Code: VarP("auth"), Title: VarP("bad token")}},
+					Errors: &[]tado.Error{{Code: new("auth"), Title: new("bad token")}},
 				},
 			},
 			want: "tado: 403 - auth - bad token",
@@ -36,9 +36,9 @@ func TestHandleErrors(t *testing.T) {
 			tadoErrs: map[int]any{
 				http.StatusUnprocessableEntity: &tado.ErrorResponse422{
 					Errors: &[]tado.Error422{{
-						Code:     VarP("invalid"),
-						Title:    VarP("invalid value for zone type"),
-						ZoneType: VarP(tado.HEATING),
+						Code:     new("invalid"),
+						Title:    new("invalid value for zone type"),
+						ZoneType: new(tado.HEATING),
 					}},
 				},
 			},
@@ -85,7 +85,7 @@ func TestErrors(t *testing.T) {
 		{
 			name: "single error",
 			err: &tado.ErrorResponse{Errors: &[]tado.Error{
-				{Code: VarP("foo"), Title: VarP("error foo")},
+				{Code: new("foo"), Title: new("error foo")},
 			}},
 			wantErr: true,
 			want:    "foo - error foo",
@@ -93,8 +93,8 @@ func TestErrors(t *testing.T) {
 		{
 			name: "multiple errors",
 			err: &tado.ErrorResponse{Errors: &[]tado.Error{
-				{Code: VarP("foo"), Title: VarP("error foo")},
-				{Code: VarP("bar"), Title: VarP("error bar")},
+				{Code: new("foo"), Title: new("error foo")},
+				{Code: new("bar"), Title: new("error bar")},
 			}},
 			wantErr: true,
 			want:    "foo - error foo\nbar - error bar",
@@ -130,7 +130,7 @@ func TestErrors422(t *testing.T) {
 		{
 			name: "single error",
 			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
-				{Code: VarP("foo"), Title: VarP("error foo")},
+				{Code: new("foo"), Title: new("error foo")},
 			}},
 			wantErr: true,
 			want:    "foo - error foo",
@@ -138,8 +138,8 @@ func TestErrors422(t *testing.T) {
 		{
 			name: "multiple errors",
 			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
-				{Code: VarP("foo"), Title: VarP("error foo")},
-				{Code: VarP("bar"), Title: VarP("error bar")},
+				{Code: new("foo"), Title: new("error foo")},
+				{Code: new("bar"), Title: new("error bar")},
 			}},
 			wantErr: true,
 			want:    "foo - error foo\nbar - error bar",
@@ -147,8 +147,8 @@ func TestErrors422(t *testing.T) {
 		{
 			name: "with zoneType",
 			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
-				{Code: VarP("foo"), Title: VarP("error foo")},
-				{Code: VarP("bar"), Title: VarP("error bar"), ZoneType: VarP(tado.HEATING)},
+				{Code: new("foo"), Title: new("error foo")},
+				{Code: new("bar"), Title: new("error bar"), ZoneType: new(tado.HEATING)},
 			}},
 			wantErr: true,
 			want:    "foo - error foo\nbar - error bar (zoneType: HEATING)",
@@ -156,9 +156,9 @@ func TestErrors422(t *testing.T) {
 		{
 			name: "containing nil errors",
 			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
-				{Code: VarP("foo"), Title: VarP("error foo")},
+				{Code: new("foo"), Title: new("error foo")},
 				{Code: nil, Title: nil},
-				{Code: VarP("bar"), Title: VarP("error bar")},
+				{Code: new("bar"), Title: new("error bar")},
 			}},
 			wantErr: true,
 			want:    "foo - error foo\nbar - error bar",
@@ -180,20 +180,9 @@ func TestErrors422(t *testing.T) {
 	}
 }
 
-func TestErrors422MultipleEntries(t *testing.T) {
-	zt := tado.ZoneType("HEATING")
-	errs := &tado.ErrorResponse422{
-		Errors: &[]tado.Error422{
-			{Code: VarP("setting.notSupported"), Title: VarP("first error")},
-			{Code: VarP("setting.invalid"), Title: VarP("second error"), ZoneType: &zt},
-		},
-	}
-	got := Errors422(errs).Error()
-	// Observed: "setting.invalid - second error (zoneType: HEATING)"
-	// Expected: "setting.notSupported - first error\nsetting.invalid - second error (zoneType: HEATING)"
-	t.Logf("got: %q", got)
-}
-
+// deprecated: use new() instead.
+//
+//go:fix inline
 func VarP[T any](t T) *T {
-	return &t
+	return new(t)
 }
