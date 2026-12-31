@@ -2,9 +2,10 @@ package tools
 
 import (
 	"errors"
-	"github.com/clambin/tado/v2"
 	"net/http"
 	"testing"
+
+	"github.com/clambin/tado/v2"
 )
 
 func TestHandleErrors(t *testing.T) {
@@ -146,10 +147,21 @@ func TestErrors422(t *testing.T) {
 		{
 			name: "with zoneType",
 			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
-				{Code: VarP("foo"), Title: VarP("error foo"), ZoneType: VarP(tado.HEATING)},
+				{Code: VarP("foo"), Title: VarP("error foo")},
+				{Code: VarP("bar"), Title: VarP("error bar"), ZoneType: VarP(tado.HEATING)},
 			}},
 			wantErr: true,
-			want:    "foo - error foo (zoneType: HEATING)",
+			want:    "foo - error foo\nbar - error bar (zoneType: HEATING)",
+		},
+		{
+			name: "containing nil errors",
+			err: &tado.ErrorResponse422{Errors: &[]tado.Error422{
+				{Code: VarP("foo"), Title: VarP("error foo")},
+				{Code: nil, Title: nil},
+				{Code: VarP("bar"), Title: VarP("error bar")},
+			}},
+			wantErr: true,
+			want:    "foo - error foo\nbar - error bar",
 		},
 	}
 
@@ -166,6 +178,20 @@ func TestErrors422(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestErrors422MultipleEntries(t *testing.T) {
+	zt := tado.ZoneType("HEATING")
+	errs := &tado.ErrorResponse422{
+		Errors: &[]tado.Error422{
+			{Code: VarP("setting.notSupported"), Title: VarP("first error")},
+			{Code: VarP("setting.invalid"), Title: VarP("second error"), ZoneType: &zt},
+		},
+	}
+	got := Errors422(errs).Error()
+	// Observed: "setting.invalid - second error (zoneType: HEATING)"
+	// Expected: "setting.notSupported - first error\nsetting.invalid - second error (zoneType: HEATING)"
+	t.Logf("got: %q", got)
 }
 
 func VarP[T any](t T) *T {

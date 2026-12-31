@@ -3,8 +3,9 @@ package tools
 import (
 	"errors"
 	"fmt"
-	"github.com/clambin/tado/v2"
 	"net/http"
+
+	"github.com/clambin/tado/v2"
 )
 
 // HandleErrors converts an HTTP error received from the server to a generic Go error.
@@ -50,17 +51,21 @@ func Errors(errs *tado.ErrorResponse) error {
 
 // Errors422 converts the errors in ErrorResponse422 to a Go error
 func Errors422(errs *tado.ErrorResponse422) error {
+	if errs == nil {
+		return nil
+	}
 	var err error
-	if errs != nil {
-		for _, e := range *errs.Errors {
-			var e1 error
-			if e.ZoneType == nil {
-				e1 = fmt.Errorf("%s - %s", *e.Code, *e.Title)
-			} else {
-				err = fmt.Errorf("%s - %s (zoneType: %s)", *e.Code, *e.Title, *e.ZoneType)
-			}
-			err = errors.Join(err, e1)
+	for _, e := range *errs.Errors {
+		if e.Code == nil || e.Title == nil {
+			continue
 		}
+		var e1 error
+		if e.ZoneType == nil {
+			e1 = fmt.Errorf("%s - %s", *e.Code, *e.Title)
+		} else {
+			e1 = fmt.Errorf("%s - %s (zoneType: %s)", *e.Code, *e.Title, *e.ZoneType)
+		}
+		err = errors.Join(err, e1)
 	}
 	return err
 }
